@@ -1,0 +1,586 @@
+package actividad7;
+
+import javax.swing.BorderFactory;
+import javax.swing.ButtonGroup;
+import javax.swing.ImageIcon;
+import javax.swing.JButton;
+import javax.swing.JCheckBox;
+import javax.swing.JComboBox;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JMenu;
+import javax.swing.JMenuBar;
+import javax.swing.JMenuItem;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JPasswordField;
+import javax.swing.JRadioButton;
+import javax.swing.JScrollPane;
+import javax.swing.JTextArea;
+import javax.swing.JTextField;
+import javax.swing.SwingConstants;
+import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.Font;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+
+public class Ventana10 extends JFrame {
+	public static void main(String[] args) {
+	    new Ventana10();
+	}
+
+    public Ventana10() {
+        this.setSize(1000, 640);
+        this.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        this.setLocationRelativeTo(null);
+        this.setMinimumSize(new Dimension(200, 200));
+        this.getContentPane().setBackground(Color.decode("#C8DEBD"));
+        this.setLayout(null);
+
+        this.menu();
+        this.router("login");
+    }
+
+  
+    public void router(String target) {
+        this.getContentPane().removeAll();  
+        this.repaint();
+        this.revalidate();
+
+        switch (target) {
+            case "login":     this.login();              break;
+            case "registro":  this.registro();           break;
+            case "recovery":  this.recovery_password();  break;
+            case "alta":      this.usuarios("Alta");     break;
+            case "baja":      this.usuarios("Baja");     break;
+            case "consultar": this.usuarios("Consultar");break;
+        }
+
+        this.setVisible(true);
+        this.repaint();
+        this.revalidate();
+    }
+
+    // 
+    public void menu() {
+        JMenuBar barra = new JMenuBar();
+
+        // archivo
+        JMenu archivo = new JMenu("Archivo");
+        archivo.add(new JMenuItem("Abrir"));
+        archivo.add(new JMenuItem("Cerrar"));
+        archivo.add(new JMenuItem("Guardar"));
+        archivo.add(new JMenuItem("Nuevo"));
+        archivo.addSeparator();
+        JMenu submenu = new JMenu("Otros");
+        submenu.add(new JMenuItem("An item in the submenu"));
+        submenu.add(new JMenuItem("Another item"));
+        archivo.add(submenu);
+        barra.add(archivo);
+
+        // cuenta
+        JMenu cuenta = new JMenu("Cuenta");
+        JMenuItem loginItem = new JMenuItem("Login");
+        loginItem.addActionListener(e -> router("login"));
+        JMenuItem registroItem = new JMenuItem("Registro");
+        registroItem.addActionListener(e -> router("registro"));
+        JMenuItem recoveryItem = new JMenuItem("Recuperación de cuenta");
+        recoveryItem.addActionListener(e -> router("recovery"));
+        cuenta.add(loginItem);
+        cuenta.add(registroItem);
+        cuenta.add(recoveryItem);
+        barra.add(cuenta);
+
+        // usuario
+        JMenu usuarios = new JMenu("Usuarios");
+        JMenuItem altaItem = new JMenuItem("Alta");
+        altaItem.addActionListener(e -> router("alta"));
+        JMenuItem bajaItem = new JMenuItem("Baja");
+        bajaItem.addActionListener(e -> router("baja"));
+        JMenuItem consultarItem = new JMenuItem("Consultar");
+        consultarItem.addActionListener(e -> router("consultar"));
+        usuarios.add(altaItem);
+        usuarios.add(bajaItem);
+        usuarios.add(consultarItem);
+        barra.add(usuarios);
+
+        // ayuda
+        JMenu ayuda = new JMenu("Ayuda");
+
+        JMenuItem ayuda1 = new JMenuItem("¿Cómo crear un usuario?");
+        ayuda1.addActionListener(e -> JOptionPane.showMessageDialog(this,
+                "Ve a Cuenta, Registro y llena los datos.",
+                "Crear usuario", JOptionPane.INFORMATION_MESSAGE));
+
+        JMenuItem ayuda2 = new JMenuItem("¿Cómo acceder al sistema?");
+        ayuda2.addActionListener(e -> JOptionPane.showMessageDialog(this,
+                "Ve a Cuenta, Login y escribe tu correo y contraseña.",
+                "Acceder", JOptionPane.INFORMATION_MESSAGE));
+
+        JMenuItem ayuda3 = new JMenuItem("¿Olvidé mi contraseña?");
+        ayuda3.addActionListener(e -> JOptionPane.showMessageDialog(this,
+                "Ve a Cuenta, Recuperación y escribe tu correo.",
+                "Recuperar", JOptionPane.INFORMATION_MESSAGE));
+
+        ayuda.add(ayuda1);
+        ayuda.add(ayuda2);
+        ayuda.add(ayuda3);
+        barra.add(ayuda);
+
+        // FIX: setJMenuBar AL FINAL, después de agregar todos los menús
+        this.setJMenuBar(barra);
+    }
+
+    // ══════════════════════════════════════════════════════════
+    // LOGIN
+    // ══════════════════════════════════════════════════════════
+    public void login() {
+        JPanel panel = new JPanel();
+        panel.setBackground(Color.WHITE);
+        panel.setLocation(0, 0);
+        panel.setLayout(null);
+        panel.setSize(1000, 600);
+
+        JLabel lblTitulo = new JLabel("UABCS - DASC");
+        lblTitulo.setFont(new Font("Kefa", Font.PLAIN, 24));
+        lblTitulo.setBounds(107, 35, 210, 26);
+        lblTitulo.setHorizontalAlignment(JLabel.CENTER);
+        panel.add(lblTitulo);
+
+        JLabel lblLema = new JLabel("Sabiduría como meta, patria como destino");
+        lblLema.setBounds(69, 73, 308, 16);
+        lblLema.setHorizontalAlignment(JLabel.CENTER);
+        panel.add(lblLema);
+
+        JLabel lblSubtitulo = new JLabel("Ingresa al panel administrador");
+        lblSubtitulo.setFont(new Font("Lucida Grande", Font.PLAIN, 21));
+        lblSubtitulo.setBounds(49, 109, 340, 39);
+        lblSubtitulo.setHorizontalAlignment(JLabel.CENTER);
+        panel.add(lblSubtitulo);
+
+        JLabel borderCorreo = new JLabel("");
+        borderCorreo.setBounds(36, 186, 353, 81);
+        borderCorreo.setBorder(BorderFactory.createTitledBorder("Correo electrónico"));
+        panel.add(borderCorreo);
+
+        JTextField textField = new JTextField();
+        textField.setBackground(new Color(218, 230, 225));
+        textField.setBounds(49, 211, 328, 42);
+        textField.setBorder(null);
+        textField.setColumns(10);
+        panel.add(textField);
+
+        JLabel borderPass = new JLabel("");
+        borderPass.setBorder(BorderFactory.createTitledBorder("Contraseña"));
+        borderPass.setBounds(36, 279, 353, 81);
+        panel.add(borderPass);
+
+        JPasswordField passwordField = new JPasswordField();
+        passwordField.setBackground(new Color(218, 230, 225));
+        passwordField.setBounds(49, 304, 295, 42);
+        panel.add(passwordField);
+
+        JLabel lblOjo = new JLabel();
+        try {
+            lblOjo.setIcon(new ImageIcon(this.getClass().getResource("/img/hidden.png")));
+        } catch (Exception ex) { lblOjo.setText("👁"); }
+        lblOjo.setBounds(351, 315, 24, 16);
+        panel.add(lblOjo);
+
+        JCheckBox chkRecordar = new JCheckBox("Recordar contraseña");
+        chkRecordar.setBounds(36, 372, 180, 23);
+        chkRecordar.setBackground(Color.WHITE);
+        panel.add(chkRecordar);
+
+        JButton btnAcceder = new JButton("Acceder");
+        btnAcceder.setBackground(Color.BLACK);
+        btnAcceder.setForeground(Color.WHITE);
+        btnAcceder.setOpaque(true);
+        btnAcceder.setBorderPainted(false);
+        btnAcceder.setBounds(36, 413, 341, 37);
+        btnAcceder.addActionListener(e -> {
+            String user = textField.getText();
+            String pass = new String(passwordField.getPassword());
+            boolean ok = true;
+
+            if (pass.isEmpty()) {
+                passwordField.setBorder(BorderFactory.createLineBorder(Color.RED, 2));
+                ok = false;
+            } else {
+                passwordField.setBorder(BorderFactory.createLineBorder(Color.GREEN, 2));
+            }
+            if (user.isEmpty()) {
+                textField.setBorder(BorderFactory.createLineBorder(Color.RED, 2));
+                ok = false;
+            } else {
+                textField.setBorder(BorderFactory.createLineBorder(Color.GREEN, 2));
+            }
+            if (ok) {
+                if (user.equals("fake@mail.com") && pass.equals("12345")) {
+                    JOptionPane.showMessageDialog(null, "Bienvenido.");
+                } else {
+                    JOptionPane.showMessageDialog(null, "Error al acceder",
+                            "Verifique su información", JOptionPane.WARNING_MESSAGE);
+                }
+            }
+        });
+        panel.add(btnAcceder);
+
+        JLabel lblImagen = new JLabel("");
+        try {
+            lblImagen.setIcon(new ImageIcon(this.getClass().getResource(
+                    "/img/redd-francisco-9o8YdYGTT64-unsplash.jpg")));
+        } catch (Exception ex) { /* imagen opcional */ }
+        lblImagen.setBounds(531, 6, 383, 494);
+        lblImagen.setBorder(BorderFactory.createLineBorder(Color.WHITE, 5, true));
+        panel.add(lblImagen);
+
+        JLabel lblSinCuenta = new JLabel("¿Aún no tienes cuenta?");
+        lblSinCuenta.setBounds(225, 462, 152, 16);
+        panel.add(lblSinCuenta);
+
+        // FIX: foreground blanco para que el texto sea visible
+        JButton btnIrRegistro = new JButton("Crea una aquí");
+        btnIrRegistro.setBackground(Color.BLACK);
+        btnIrRegistro.setForeground(Color.WHITE);
+        btnIrRegistro.setOpaque(true);
+        btnIrRegistro.setBorderPainted(false);
+        btnIrRegistro.setBounds(205, 490, 200, 25);
+        btnIrRegistro.addActionListener(e -> router("registro"));
+        panel.add(btnIrRegistro);
+
+        this.add(panel);
+    }
+
+    
+    public void recovery_password() {
+        JPanel panel = new JPanel();
+        panel.setBackground(Color.WHITE);
+        panel.setLocation(0, 0);
+        panel.setLayout(null);
+        panel.setSize(1000, 600);
+
+        JLabel lblTitulo = new JLabel("UABCS - DASC");
+        lblTitulo.setFont(new Font("Kefa", Font.PLAIN, 24));
+        lblTitulo.setBounds(107, 35, 210, 26);
+        lblTitulo.setHorizontalAlignment(JLabel.CENTER);
+        panel.add(lblTitulo);
+
+        JLabel lblLema = new JLabel("Sabiduría como meta, patria como destino");
+        lblLema.setBounds(69, 73, 308, 16);
+        lblLema.setHorizontalAlignment(JLabel.CENTER);
+        panel.add(lblLema);
+
+        JLabel lblSubtitulo = new JLabel("Recuperar contraseña");
+        lblSubtitulo.setFont(new Font("Lucida Grande", Font.PLAIN, 21));
+        lblSubtitulo.setBounds(49, 109, 340, 39);
+        lblSubtitulo.setHorizontalAlignment(JLabel.CENTER);
+        panel.add(lblSubtitulo);
+
+        JLabel borderCorreo = new JLabel("");
+        borderCorreo.setBounds(36, 186, 353, 81);
+        borderCorreo.setBorder(BorderFactory.createTitledBorder("Correo electrónico"));
+        panel.add(borderCorreo);
+
+        JTextField textField = new JTextField();
+        textField.setBackground(new Color(218, 230, 225));
+        textField.setBounds(49, 211, 328, 42);
+        textField.setBorder(null);
+        textField.setColumns(10);
+        panel.add(textField);
+
+        JLabel lblImagen = new JLabel("");
+        try {
+            lblImagen.setIcon(new ImageIcon(this.getClass().getResource(
+                    "/img/redd-francisco-9o8YdYGTT64-unsplash.jpg")));
+        } catch (Exception ex) {  }
+        lblImagen.setBounds(531, 6, 383, 494);
+        lblImagen.setBorder(BorderFactory.createLineBorder(Color.WHITE, 5, true));
+        panel.add(lblImagen);
+
+        JButton btnIniciar = new JButton("Iniciar proceso");
+        btnIniciar.setBackground(Color.BLACK);
+        btnIniciar.setForeground(Color.WHITE);
+        btnIniciar.setOpaque(true);
+        btnIniciar.setBorderPainted(false);
+        btnIniciar.setBounds(36, 413, 341, 37);
+        btnIniciar.addActionListener(e -> {
+            String correo = textField.getText().trim();
+            if (correo.isEmpty()) {
+                textField.setBorder(BorderFactory.createLineBorder(Color.RED, 2));
+                JOptionPane.showMessageDialog(null, "Ingresa tu correo electrónico.",
+                        "Aviso", JOptionPane.WARNING_MESSAGE);
+            } else {
+                textField.setBorder(BorderFactory.createLineBorder(Color.GREEN, 2));
+                JOptionPane.showMessageDialog(null, "Se ha enviado un enlace a: " + correo);
+            }
+        });
+        panel.add(btnIniciar);
+
+        JButton btnVolver = new JButton("Volver al login");
+        btnVolver.setBackground(new Color(230, 230, 230));
+        btnVolver.setForeground(Color.BLACK);
+        btnVolver.setOpaque(true);
+        btnVolver.setBorderPainted(false);
+        btnVolver.setBounds(36, 460, 341, 37);
+        btnVolver.addActionListener(e -> router("login"));
+        panel.add(btnVolver);
+
+        this.add(panel);
+    }
+
+    // registro
+    public void registro() {
+        JPanel panel = new JPanel();
+        panel.setBackground(Color.WHITE);
+        panel.setLayout(null);
+        panel.setBounds(0, 0, 1000, 600);
+
+        JLabel titulo = new JLabel("UABCS – DASC");
+        titulo.setFont(new Font("Kefa", Font.PLAIN, 24));
+        titulo.setHorizontalAlignment(SwingConstants.CENTER);
+        titulo.setBounds(110, 30, 260, 35);
+        panel.add(titulo);
+
+        JLabel lema = new JLabel("Sabiduría como meta, patria como destino");
+        lema.setHorizontalAlignment(SwingConstants.CENTER);
+        lema.setBounds(70, 65, 340, 20);
+        panel.add(lema);
+
+        JLabel subtitulo = new JLabel("Crea tu cuenta de usuario");
+        subtitulo.setFont(new Font("Lucida Grande", Font.PLAIN, 22));
+        subtitulo.setHorizontalAlignment(SwingConstants.CENTER);
+        subtitulo.setBounds(75, 90, 340, 35);
+        panel.add(subtitulo);
+
+        // Nombre
+        JPanel nombrePanel = new JPanel(null);
+        nombrePanel.setBackground(Color.WHITE);
+        nombrePanel.setBorder(BorderFactory.createTitledBorder("Nombre completo"));
+        nombrePanel.setBounds(45, 145, 360, 75);
+        JTextField nombreField = new JTextField();
+        nombreField.setBounds(18, 28, 325, 35);
+        nombreField.setBackground(new Color(218, 230, 225));
+        nombreField.setBorder(BorderFactory.createEmptyBorder(5, 10, 5, 10));
+        nombrePanel.add(nombreField);
+        panel.add(nombrePanel);
+
+        // Correo
+        JPanel correoPanel = new JPanel(null);
+        correoPanel.setBackground(Color.WHITE);
+        correoPanel.setBorder(BorderFactory.createTitledBorder("Correo electronico"));
+        correoPanel.setBounds(45, 230, 360, 75);
+        JTextField correoField = new JTextField();
+        correoField.setBounds(18, 28, 325, 35);
+        correoField.setBackground(new Color(218, 230, 225));
+        correoField.setBorder(BorderFactory.createEmptyBorder(5, 10, 5, 10));
+        correoPanel.add(correoField);
+        panel.add(correoPanel);
+
+        // Contraseña
+        JPanel passPanel = new JPanel(null);
+        passPanel.setBackground(Color.WHITE);
+        passPanel.setBorder(BorderFactory.createTitledBorder("Contraseña"));
+        passPanel.setBounds(45, 315, 360, 75);
+        JPasswordField passwordField = new JPasswordField();
+        passwordField.setBounds(18, 28, 290, 35);
+        passwordField.setBackground(new Color(218, 230, 225));
+        passwordField.setBorder(BorderFactory.createEmptyBorder(5, 10, 5, 10));
+        passPanel.add(passwordField);
+        JLabel iconoOjo = new JLabel();
+        iconoOjo.setBounds(318, 36, 20, 20);
+        try {
+            iconoOjo.setIcon(new ImageIcon(this.getClass().getResource("/img/hidden.png")));
+        } catch (Exception ex) { iconoOjo.setText("👁"); }
+        passPanel.add(iconoOjo);
+        panel.add(passPanel);
+
+        
+        JPanel bioPanel = new JPanel(null);
+        bioPanel.setBackground(Color.WHITE);
+        bioPanel.setBorder(BorderFactory.createTitledBorder("Biografía"));
+        bioPanel.setBounds(45, 400, 360, 90);
+        JTextArea bio = new JTextArea();
+        bio.setLineWrap(true);
+        bio.setWrapStyleWord(true);
+        bio.setBackground(new Color(218, 230, 225));
+        bio.setBorder(BorderFactory.createEmptyBorder(8, 10, 8, 10));
+        JScrollPane bioScroll = new JScrollPane(bio);
+        bioScroll.setBounds(18, 25, 325, 50);
+        bioPanel.add(bioScroll);
+        panel.add(bioPanel);
+
+      
+        JPanel rc = new JPanel(null);
+        rc.setBounds(500, 60, 410, 470);
+        rc.setBackground(new Color(245, 247, 250));
+        rc.setBorder(BorderFactory.createLineBorder(new Color(220, 220, 220), 1, true));
+        panel.add(rc);
+
+        JLabel infoRegistro = new JLabel("Completa tu registro");
+        infoRegistro.setFont(new Font("Lucida Grande", Font.BOLD, 22));
+        infoRegistro.setHorizontalAlignment(SwingConstants.CENTER);
+        infoRegistro.setBounds(70, 25, 270, 30);
+        rc.add(infoRegistro);
+
+        JLabel prefLabel = new JLabel("Preferencias alimenticias");
+        prefLabel.setFont(new Font("Arial", Font.PLAIN, 16));
+        prefLabel.setBounds(35, 80, 220, 20);
+        rc.add(prefLabel);
+
+        JCheckBox sweetOption = new JCheckBox("Dulce");
+        sweetOption.setBounds(35, 110, 100, 25);
+        sweetOption.setBackground(rc.getBackground());
+        rc.add(sweetOption);
+
+        JCheckBox saltyOption = new JCheckBox("Salado");
+        saltyOption.setBounds(150, 110, 100, 25);
+        saltyOption.setBackground(rc.getBackground());
+        rc.add(saltyOption);
+
+        JCheckBox healthyOption = new JCheckBox("Saludable");
+        healthyOption.setBounds(265, 110, 110, 25);
+        healthyOption.setBackground(rc.getBackground());
+        rc.add(healthyOption);
+
+        JLabel termLabel = new JLabel("Términos y condiciones");
+        termLabel.setFont(new Font("Arial", Font.PLAIN, 16));
+        termLabel.setBounds(35, 160, 220, 20);
+        rc.add(termLabel);
+
+        JRadioButton acceptTerms = new JRadioButton("Acepto los términos");
+        acceptTerms.setBounds(35, 190, 160, 25);
+        acceptTerms.setBackground(rc.getBackground());
+        rc.add(acceptTerms);
+
+        JRadioButton rejectTerms = new JRadioButton("Rechazo los términos");
+        rejectTerms.setBounds(210, 190, 170, 25);
+        rejectTerms.setBackground(rc.getBackground());
+        rc.add(rejectTerms);
+
+        ButtonGroup terms = new ButtonGroup();
+        terms.add(acceptTerms);
+        terms.add(rejectTerms);
+
+        JLabel coloniaLabel = new JLabel("Colonia");
+        coloniaLabel.setFont(new Font("Arial", Font.PLAIN, 16));
+        coloniaLabel.setBounds(35, 240, 100, 20);
+        rc.add(coloniaLabel);
+
+        String[] colonias = {"Camino Real", "La Fuente", "Villas del Encanto"};
+        JComboBox<String> list = new JComboBox<>(colonias);
+        list.setBounds(35, 270, 340, 35);
+        list.setBackground(Color.WHITE);
+        rc.add(list);
+
+        JButton crearCuenta = new JButton("Crear cuenta");
+        crearCuenta.setBounds(35, 335, 340, 42);
+        crearCuenta.setBackground(Color.BLACK);
+        crearCuenta.setForeground(Color.WHITE);
+        crearCuenta.setOpaque(true);
+        crearCuenta.setBorderPainted(false);
+        rc.add(crearCuenta);
+
+        JButton volverLogin = new JButton("Ya tengo cuenta");
+        volverLogin.setBounds(35, 390, 340, 42);
+        volverLogin.setBackground(new Color(230, 230, 230));
+        volverLogin.setForeground(Color.BLACK);
+        volverLogin.setOpaque(true);
+        volverLogin.setBorderPainted(false);
+        rc.add(volverLogin);
+
+        crearCuenta.addActionListener(e -> {
+            boolean valido = true;
+            String nombre    = nombreField.getText().trim();
+            String correo    = correoField.getText().trim();
+            String password  = new String(passwordField.getPassword()).trim();
+            String biografia = bio.getText().trim();
+
+            if (nombre.isEmpty()) {
+                nombreField.setBorder(BorderFactory.createLineBorder(Color.RED, 2));
+                valido = false;
+            } else {
+                nombreField.setBorder(BorderFactory.createEmptyBorder(5, 10, 5, 10));
+            }
+            if (correo.isEmpty() || !correo.matches("^[\\w.-]+@[\\w.-]+\\.[a-zA-Z]{2,}$")) {
+                correoField.setBorder(BorderFactory.createLineBorder(Color.RED, 2));
+                valido = false;
+            } else {
+                correoField.setBorder(BorderFactory.createEmptyBorder(5, 10, 5, 10));
+            }
+            if (password.isEmpty() || password.length() < 5) {
+                passwordField.setBorder(BorderFactory.createLineBorder(Color.RED, 2));
+                valido = false;
+            } else {
+                passwordField.setBorder(BorderFactory.createEmptyBorder(5, 10, 5, 10));
+            }
+            if (biografia.isEmpty()) {
+                bio.setBorder(BorderFactory.createLineBorder(Color.RED, 2));
+                valido = false;
+            } else {
+                bio.setBorder(BorderFactory.createEmptyBorder(8, 10, 8, 10));
+            }
+            if (!acceptTerms.isSelected()) {
+                JOptionPane.showMessageDialog(null,
+                        "Debes aceptar los términos y condiciones.",
+                        "Aviso", JOptionPane.WARNING_MESSAGE);
+                valido = false;
+            }
+
+            if (valido) {
+                StringBuilder prefs = new StringBuilder();
+                if (sweetOption.isSelected())   prefs.append("Dulce, ");
+                if (saltyOption.isSelected())   prefs.append("Salado, ");
+                if (healthyOption.isSelected()) prefs.append("Saludable, ");
+                if (prefs.length() > 0) prefs.setLength(prefs.length() - 2);
+                else prefs.append("Ninguna");
+
+                JOptionPane.showMessageDialog(null,
+                        "Registro exitoso\n\n" +
+                        "Nombre: "       + nombre + "\n" +
+                        "Correo: "       + correo + "\n" +
+                        "Colonia: "      + list.getSelectedItem() + "\n" +
+                        "Preferencias: " + prefs,
+                        "Éxito", JOptionPane.INFORMATION_MESSAGE);
+                router("login");
+            }
+        });
+
+        volverLogin.addActionListener(e -> router("login"));
+
+        this.add(panel);
+    }
+
+    // usuarios
+    public void usuarios(String seccion) {
+        JPanel panel = new JPanel();
+        panel.setBackground(Color.WHITE);
+        panel.setLayout(null);
+        panel.setBounds(0, 0, 1000, 600);
+
+        JLabel lblTitulo = new JLabel("Usuarios " + seccion);
+        lblTitulo.setFont(new Font("lucida grande", Font.BOLD, 28));
+        lblTitulo.setHorizontalAlignment(SwingConstants.CENTER);
+        lblTitulo.setBounds(200, 200, 600, 50);
+        panel.add(lblTitulo);
+
+        JLabel lblInfo = new JLabel("(flojera)");
+        lblInfo.setFont(new Font("Arial", Font.PLAIN, 18));
+        lblInfo.setForeground(Color.GRAY);
+        lblInfo.setHorizontalAlignment(SwingConstants.CENTER);
+        lblInfo.setBounds(200, 265, 600, 30);
+        panel.add(lblInfo);
+
+        JButton btnVolver = new JButton("Volver al Login");
+        btnVolver.setBounds(400, 340, 200, 40);
+        btnVolver.setBackground(Color.BLACK);
+        btnVolver.setForeground(Color.WHITE);
+        btnVolver.setOpaque(true);
+        btnVolver.setBorderPainted(false);
+        btnVolver.addActionListener(e -> router("login"));
+        panel.add(btnVolver);
+
+        this.add(panel);
+    }
+}
